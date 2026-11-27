@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kanban</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Floating pill nav -->
+  <header class="nav-wrap">
+    <nav class="nav">
+      <a class="brand" href="/"><span class="brand-mark">/</span>Kanban<span class="brand-dot"></span></a>
+
+      <div class="select-wrap">
+        <select id="boardSelect" aria-label="Board"></select>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4.5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="search" placeholder="Search cards" autocomplete="off" />
+        <kbd>/</kbd>
+      </label>
+
+      <div class="grow"></div>
+
+      <div id="roleSwitch" class="seg" data-role="owner" role="group" aria-label="Switch role">
+        <span class="seg-thumb"></span>
+        <button class="seg-btn" data-role="owner">Owner</button>
+        <button class="seg-btn" data-role="member">Member</button>
+        <button class="seg-btn" data-role="viewer">Viewer</button>
+      </div>
+      <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 000 14z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> Board</p>
+    <h1 id="boardTitle" class="display">Loading…</h1>
+    <div class="hero-actions">
+      <button id="newBoard" class="pill-primary owner-only">New board <span aria-hidden="true">↗</span></button>
+      <button id="renameBoard" class="pill owner-only">Rename</button>
+      <button id="deleteBoard" class="pill danger owner-only">Delete</button>
+    </div>
+    <dl id="stats" class="stats"></dl>
+  </section>
+
+  <main id="board" class="board"></main>
+
+  <!-- Name prompt modal -->
+  <div id="promptModal" class="overlay hidden">
+    <form id="promptForm" class="modal">
+      <p class="eyebrow">Name it</p>
+      <h3 id="promptTitle" class="modal-title"></h3>
+      <input id="promptInput" class="field" maxlength="100" required autocomplete="off" />
+      <div class="row-end">
+        <button type="button" id="promptCancel" class="pill">Cancel</button>
+        <button class="pill-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Card drawer -->
+  <div id="drawerWrap" class="overlay right hidden">
+    <form id="cardForm" class="drawer">
+      <div class="drawer-head">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Card</p>
+        <button type="button" id="drawerClose" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <input id="cTitle" class="drawer-title" maxlength="200" required placeholder="Card title" />
+      <label class="lbl">Description</label>
+      <textarea id="cDesc" rows="6" class="field" placeholder="Add more detail…"></textarea>
+      <label class="lbl">Priority</label>
+      <div id="pSeg" class="chips">
+        <button type="button" data-p="low"><i class="dot p-low"></i>Low</button>
+        <button type="button" data-p="medium"><i class="dot p-medium"></i>Medium</button>
+        <button type="button" data-p="high"><i class="dot p-high"></i>High</button>
+      </div>
+      <label class="lbl">Due date</label>
+      <input id="cDue" type="date" class="field" />
+      <p id="drawerNote" class="note hidden">Your role is read-only.</p>
+      <div class="row-between">
+        <button type="button" id="cDelete" class="pill danger">Delete</button>
+        <button id="cSave" class="pill-primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+  <script src="/static/features.js"></script>
+</body>
+</html>
