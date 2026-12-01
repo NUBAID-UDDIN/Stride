@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kanban-board
+    name: Stride-board
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

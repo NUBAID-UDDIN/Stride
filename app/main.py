@@ -13,7 +13,7 @@ from .services.permissions import current_user
 BASE_DIR = Path(__file__).resolve().parent.parent
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Kanban Board")
+app = FastAPI(title="Stride Board")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
