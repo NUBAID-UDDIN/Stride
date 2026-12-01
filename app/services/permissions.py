@@ -1,11 +1,10 @@
-"""Permission rules, decoupled from routes and from how the role is identified.
-
-Today the role arrives in an `X-Role` header (demo role-switcher). To add real auth,
-only `current_role` needs to change (e.g. decode a JWT and look up UserRole).
-"""
+"""Permission rules. The role now comes from a signed login token, not a client-chosen header."""
 from enum import Enum
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from . import auth
 
 
 class Role(str, Enum):
@@ -20,12 +19,18 @@ PERMISSIONS: dict[Role, set[str]] = {
     Role.VIEWER: set(),
 }
 
+_bearer = HTTPBearer(auto_error=False)
 
-def current_role(x_role: str = Header(default="viewer")) -> Role:
-    try:
-        return Role(x_role.lower())
-    except ValueError:
-        raise HTTPException(400, f"Unknown role '{x_role}'")
+
+def current_user(creds: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> dict:
+    data = auth.read_token(creds.credentials) if creds else None
+    if not data:
+        raise HTTPException(401, "Please sign in")
+    return data
+
+
+def current_role(user: dict = Depends(current_user)) -> Role:
+    return Role(user["r"])
 
 
 def require(action: str):

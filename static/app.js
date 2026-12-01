@@ -7,7 +7,7 @@ document.documentElement.classList.add("dark");
 
 const state = {
   boards: [], boardId: Number(localStorage.getItem("boardId")) || null, board: null,
-  role: localStorage.getItem("role") || "owner", perms: {},
+  role: "viewer", token: localStorage.getItem("token") || null, perms: {},
   openCard: null, composer: null, q: "", priority: "medium", filter: "all", entered: false,
 };
 const can = (a) => (state.perms[state.role] || []).includes(a);
@@ -18,12 +18,13 @@ const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString(undefined, {
 async function api(path, { method = "GET", body } = {}) {
   const res = await fetch("/api" + path, {
     method,
-    headers: { "Content-Type": "application/json", "X-Role": state.role },
+    headers: { "Content-Type": "application/json", ...(state.token ? { Authorization: "Bearer " + state.token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
     let msg = "Request failed";
     try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : msg; } catch {}
+    if (res.status === 401 && state.token) logout();   // expired or invalid token
     throw new Error(msg);
   }
   return res.status === 204 ? null : res.json();
@@ -278,12 +279,6 @@ $("#deleteBoard").onclick = guard(async () => {
   await api(`/boards/${cur.id}`, { method: "DELETE" }); await loadBoards();
 });
 
-document.querySelectorAll(".seg-btn").forEach((btn) => (btn.onclick = () => {
-  state.role = btn.dataset.role; localStorage.setItem("role", state.role);
-  state.composer = null; closeDrawer(); render();
-  toast(`Now acting as ${state.role}`);
-}));
-
 $("#search").addEventListener("input", (e) => { state.q = e.target.value; render(); });
 document.addEventListener("keydown", (e) => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -291,7 +286,41 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); if (document.activeElement === $("#search")) $("#search").blur(); }
 });
 
+/* ---------- Login / logout ---------- */
+function showLogin() {
+  $("#loginScreen").classList.remove("hidden"); document.body.classList.add("locked");
+  setTimeout(() => $("#lUser").focus(), 50);
+}
+function logout() {
+  localStorage.removeItem("token"); state.token = null; state.board = null; state.boards = [];
+  $("#board").innerHTML = ""; $("#stats").innerHTML = ""; $("#boardTitle").innerHTML = "";
+  $("#userBox").classList.add("hidden"); closeDrawer(); showLogin();
+}
+async function startApp() {
+  const me = await api("/me");
+  state.role = me.role;
+  $("#userName").textContent = `${me.username} · ${me.role}`;
+  $("#userBox").classList.remove("hidden");
+  state.perms = await api("/roles");
+  await loadBoards();
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#lError").classList.add("hidden");
+  try {
+    const r = await api("/login", { method: "POST", body: { username: $("#lUser").value, password: $("#lPass").value } });
+    state.token = r.token; localStorage.setItem("token", r.token);
+    $("#loginScreen").classList.add("hidden"); document.body.classList.remove("locked");
+    $("#lPass").value = "";
+    await startApp();
+  } catch (err) { $("#lError").textContent = err.message; $("#lError").classList.remove("hidden"); }
+});
+document.querySelectorAll(".demo-accounts button").forEach((b) => (b.onclick = () => {
+  $("#lUser").value = b.dataset.u; $("#lPass").value = "demo123"; $("#loginForm").requestSubmit();
+}));
+$("#logoutBtn").onclick = logout;
+
 /* ---------- Boot ---------- */
 (async () => {
-  try { state.perms = await api("/roles"); await loadBoards(); } catch (e) { toast(e.message); }
+  if (!state.token) return showLogin();
+  try { await startApp(); } catch (e) { if (state.token) toast(e.message); }
 })();

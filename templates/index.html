@@ -32,12 +32,13 @@
 
       <div class="grow"></div>
 
-      <div id="roleSwitch" class="seg" data-role="owner" role="group" aria-label="Switch role">
+      <div id="roleSwitch" class="seg" data-role="owner" style="display:none" role="group" aria-label="Switch role">
         <span class="seg-thumb"></span>
         <button class="seg-btn" data-role="owner">Owner</button>
         <button class="seg-btn" data-role="member">Member</button>
         <button class="seg-btn" data-role="viewer">Viewer</button>
       </div>
+      <div id="userBox" class="userbox hidden"><span id="userName"></span><button id="logoutBtn" class="pill">Log out</button></div>
       <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 000 14z" fill="currentColor"/></svg>
       </button>
@@ -97,6 +98,24 @@
     </form>
   </div>
 
+  <div id="loginScreen" class="login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand"><span class="brand-mark">/</span>Stride<span class="brand-dot"></span></div>
+      <h2 class="login-title">Welcome <em>back</em></h2>
+      <p class="note">Sign in to open your boards.</p>
+      <label class="lbl">Username</label>
+      <input id="lUser" class="field" autocomplete="username" required />
+      <label class="lbl">Password</label>
+      <input id="lPass" type="password" class="field" autocomplete="current-password" required />
+      <p id="lError" class="login-error hidden"></p>
+      <button class="pill-primary wide">Sign in</button>
+      <div class="demo-accounts"><span>Demo accounts</span>
+        <button type="button" data-u="alice">Alice · Owner</button>
+        <button type="button" data-u="bob">Bob · Member</button>
+        <button type="button" data-u="carol">Carol · Viewer</button>
+      </div>
+    </form>
+  </div>
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js"></script>
   <script src="/static/features.js"></script>

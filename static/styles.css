@@ -284,3 +284,18 @@ body::before {
 .sum-list { margin: 0; padding-left: 1.1rem; }
 .sum-list li { margin: 4px 0; }
 @media (max-width: 760px) { .cmd-btn kbd { display: none; } }
+
+/* ---------- Login ---------- */
+body.locked { overflow: hidden; }
+.login { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.login-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow-lg); padding: 30px; animation: pop .3s cubic-bezier(.2, 1.2, .4, 1); }
+.login-title { margin: 18px 0 4px; font-size: 2.4rem; letter-spacing: -.04em; font-weight: 600; line-height: 1; }
+.login-title em { font-family: var(--serif); font-weight: 400; color: var(--accent); }
+.login-error { margin: 12px 0 0; color: var(--high); font-size: .85rem; font-weight: 500; }
+.pill-primary.wide { width: 100%; justify-content: center; margin-top: 18px; padding: 12px; }
+.demo-accounts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.demo-accounts span { width: 100%; font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.demo-accounts button { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); font-size: .8rem; font-weight: 600; }
+.demo-accounts button:hover { background: var(--accent-soft); }
+.userbox { display: inline-flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; color: var(--muted); text-transform: capitalize; }
+.userbox .pill { padding: 6px 14px; font-size: .8rem; }

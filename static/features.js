@@ -126,7 +126,7 @@ function commands() {
   if (b && can("list:manage")) c.push({ g: "Create", label: "New list", run: () => document.querySelector('[data-action="add-list"]')?.click() });
   if (can("board:manage")) c.push({ g: "Create", label: "New board", run: () => $("#newBoard").click() });
   FILTERS.forEach(([k, l]) => c.push({ g: "Focus", label: k === "all" ? "Clear filters" : `Show: ${l}`, run: () => setFilter(k) }));
-  ["owner", "member", "viewer"].forEach((r) => c.push({ g: "Role", label: `Act as ${r}`, run: () => document.querySelector(`.seg-btn[data-role="${r}"]`).click() }));
+  c.push({ g: "Account", label: "Log out", run: () => logout() });
   if (b) { c.push({ g: "Export", label: "Download board as CSV", run: exportCsv }); c.push({ g: "Export", label: "Download board as JSON", run: exportJson }); }
   return c;
 }
