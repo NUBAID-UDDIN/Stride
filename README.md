@@ -151,7 +151,7 @@ This project is currently maintained as a personal development project. Suggesti
 
 ## License
 
-No open-source license has been specified yet. Unless a license is added to the repository, all rights remain with the project author.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
